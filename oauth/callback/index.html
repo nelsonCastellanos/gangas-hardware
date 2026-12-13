@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gangas Hardware · autenticación</title>
+<style>
+  :root{--bg:#070d1c;--card:#101c36;--line:#1e2f52;--tx:#e8eefc;--tx2:#9db0d0;--acc:#ffb26b;--ok:#22c55e;
+        --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;
+       background:radial-gradient(900px 500px at 80% -10%,#122a5e 0,transparent 60%),var(--bg);
+       color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px}
+  .card{max-width:560px;width:100%;background:linear-gradient(180deg,var(--card),#0b1428);
+        border:1px solid var(--line);border-radius:18px;padding:30px}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(34,197,94,.12);color:#7ee2a8;
+         border:1px solid rgba(34,197,94,.35);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  h1{font-size:24px;margin:16px 0 6px;letter-spacing:-.01em}
+  p{color:var(--tx2);margin:0 0 14px}
+  code,pre{font-family:var(--mono)}
+  pre{background:#060b17;border:1px solid var(--line);border-radius:12px;padding:14px;
+      font-size:13px;overflow:auto;color:#c8d6f2;white-space:pre-wrap;word-break:break-all}
+  button{background:var(--acc);color:#1a1207;border:0;border-radius:10px;padding:10px 16px;
+         font-weight:700;cursor:pointer;font-size:14px}
+  button:active{transform:translateY(1px)}
+  .muted{font-size:13px;color:#7c8db0;margin-top:16px}
+  a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="badge"><span class="dot"></span> Autenticación recibida</span>
+  <h1 id="titulo">Gangas Hardware</h1>
+  <p id="texto">Esta página recibe la respuesta de Mercado Libre después de autorizar la aplicación.</p>
+  <div id="caja" hidden>
+    <p style="margin-bottom:8px">Código de autorización:</p>
+    <pre id="codigo"></pre>
+    <button id="copiar">Copiar código</button>
+  </div>
+  <p class="muted" id="pie">Aplicación personal de un solo usuario. No se recopilan datos de terceros.</p>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const code = q.get('code');
+  const error = q.get('error');
+  if (error) {
+    document.getElementById('titulo').textContent = 'No se autorizó el acceso';
+    document.getElementById('texto').textContent = 'Mercado Libre devolvió: ' + error;
+  } else if (code) {
+    document.getElementById('texto').textContent = 'La aplicación quedó autorizada. Copiá el código y pegalo en el servidor para canjearlo por un token. El código vence en pocos minutos y solo sirve una vez.';
+    document.getElementById('caja').hidden = false;
+    document.getElementById('codigo').textContent = code;
+    document.getElementById('copiar').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(code); document.getElementById('copiar').textContent = 'Copiado'; }
+      catch { document.getElementById('copiar').textContent = 'Seleccioná y copiá manualmente'; }
+    });
+  } else {
+    document.getElementById('texto').textContent = 'No hay código en la dirección. Si llegaste acá por error, podés cerrar la ventana.';
+  }
+</script>
+</body>
+</html>
