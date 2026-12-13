@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gangas Hardware · monitor de precios de tecnología en Colombia</title>
-<meta name="description" content="Herramienta personal que vigila publicaciones de discos SSD, HDD, memorias RAM y microSD en Mercado Libre Colombia y Facebook Marketplace, y avisa cuando el precio está muy por debajo del mercado.">
+<title>Gangas Hardware · monitor de precios de tecnología</title>
+<meta name="description" content="Herramienta personal de uso propio que consulta el catálogo de productos de Mercado Libre Colombia mediante su API oficial y señala publicaciones de hardware con precios bajos para revisarlas.">
 <link rel="icon" href="logo.png">
 <style>
   :root{
     --bg:#070d1c; --bg2:#0b1428; --card:#101c36; --line:#1e2f52;
-    --tx:#e8eefc; --tx2:#9db0d0; --gold:#ffd43b; --green:#22c55e; --blue:#3b82f6;
+    --tx:#e8eefc; --tx2:#9db0d0; --gold:#ffb26b; --green:#22c55e; --blue:#3b82f6;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   }
   *{box-sizing:border-box}
@@ -52,8 +52,10 @@
   pre{background:#060b17;border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;
       font-family:var(--mono);font-size:13px;line-height:1.55;color:#c8d6f2;margin:0}
   pre .g{color:#7ee2a8}
-  .note{background:rgba(255,212,59,.07);border:1px solid rgba(255,212,59,.28);border-radius:14px;padding:16px 18px}
-  .note p{color:#efe3b6;margin:0}
+  .note{background:rgba(255,178,107,.07);border:1px solid rgba(255,178,107,.30);border-radius:14px;padding:16px 18px}
+  .note p{color:#f0dcc8;margin:0}
+  .ok{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.30);border-radius:14px;padding:16px 18px}
+  .ok p{color:#c9efd8;margin:0}
   ul{margin:0;padding-left:20px;color:var(--tx2)}
   li{margin:6px 0}
   footer{border-top:1px solid var(--line);margin-top:26px;padding:26px 0 50px;color:var(--tx2);font-size:14px}
@@ -71,33 +73,35 @@
     <img src="logo.png" alt="Gangas Hardware">
     <div>
       <h1>Gangas Hardware</h1>
-      <p class="tagline">Monitor de precios de discos, memorias y almacenamiento en Colombia</p>
+      <p class="tagline">Monitor personal de precios de discos, memorias y almacenamiento</p>
     </div>
   </div>
   <p class="lead" style="margin-top:22px;max-width:70ch">
-    Una herramienta personal que revisa las publicaciones de <strong>Mercado Libre Colombia</strong> y
-    <strong>Facebook Marketplace</strong>, calcula el precio típico de cada tipo de componente y avisa
-    cuando algo está claramente por debajo del mercado.
+    Aplicación <strong>personal y de uso propio</strong> que consulta el catálogo de productos de
+    <strong>Mercado Libre Colombia</strong> a través de su <strong>API oficial</strong>, calcula un precio de
+    referencia para cada componente y señala las publicaciones que están por debajo para revisarlas
+    antes de comprar.
   </p>
   <div class="stack">
-    <span class="pill"><span class="dot"></span> Activa · última corrida 13/12/2026</span>
-    <span class="chip">Node.js</span><span class="chip">Mercado Libre API</span>
-    <span class="chip">Marketplace público</span><span class="chip">Uso personal</span>
+    <span class="pill"><span class="dot"></span> Un solo usuario · uso personal</span>
+    <span class="chip">Node.js</span>
+    <span class="chip">API oficial de Mercado Libre</span>
+    <span class="chip">Sin fines comerciales</span>
   </div>
 </header>
 
 <section>
   <h2>El problema</h2>
   <p>
-    Comprar almacenamiento usado en Colombia es una lotería: el mismo SSD de 512&nbsp;GB aparece a
-    $120.000 y a $389.900 en la misma semana, y en Marketplace muchos avisos ni siquiera dicen la
-    capacidad o la salud del disco. Comparar a mano entre dos plataformas y diez vendedores no escala.
+    Comprar almacenamiento en Colombia es una lotería: el mismo SSD de 512&nbsp;GB aparece a precios muy
+    distintos en la misma semana, y muchos avisos ni siquiera dicen la capacidad o la salud del disco.
+    Comparar a mano entre decenas de publicaciones no escala.
   </p>
   <p>
-    Gangas Hardware resuelve eso con una regla simple: <strong>el precio de referencia no se inventa,
-    sale del propio mercado</strong>. Para cada grupo comparable (tipo de componente + capacidad +
-    generación o interfaz) se toma el <strong>percentil 35</strong> de lo publicado y se marca todo lo
-    que está por debajo del 85&nbsp;% de ese valor.
+    Gangas Hardware aplica una regla simple: <strong>el precio de referencia no se inventa</strong>.
+    Para cada grupo comparable (tipo de componente, capacidad y generación o interfaz) se toma el
+    <strong>percentil 35</strong> de los precios que devuelve la API en ese momento y se marcan las
+    publicaciones que están por debajo del 85&nbsp;% de ese valor.
   </p>
 </section>
 
@@ -106,86 +110,73 @@
   <div class="grid g3">
     <div class="card">
       <div class="num">Paso 1</div>
-      <h3>Recolecta</h3>
-      <p>Consulta varias veces las búsquedas de cada componente en Mercado Libre Colombia y en la vista pública de Marketplace, con filtro de antigüedad y precio mínimo.</p>
+      <h3>Consulta</h3>
+      <p>Pide a la API oficial de Mercado Libre Colombia el catálogo de un dominio (por ejemplo discos SSD) con los filtros de búsqueda y página.</p>
     </div>
     <div class="card">
       <div class="num">Paso 2</div>
       <h3>Clasifica</h3>
-      <p>Normaliza títulos en español, descarta equipos completos, accesorios y precios simbólicos, y extrae tipo, capacidad, DDR y NVMe/SATA.</p>
+      <p>Normaliza títulos en español, descarta accesorios y precios simbólicos, y extrae tipo, capacidad, generación DDR y interfaz NVMe o SATA.</p>
     </div>
     <div class="card">
       <div class="num">Paso 3</div>
       <h3>Compara y avisa</h3>
-      <p>Calcula el precio típico de cada grupo con al menos 3–6 muestras y lista lo que está muy por debajo, con enlace, vendedor, fecha y estado del aviso.</p>
+      <p>Calcula el precio de referencia del grupo con muestras suficientes y muestra las publicaciones muy por debajo, con enlace y condición declarada.</p>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Resultados de una corrida real</h2>
-  <p class="ref">Bogotá, 13/12/2026 · 346 avisos vistos en discos, 199 en memorias · precios en COP.</p>
-  <div class="card" style="padding:8px 14px 14px">
-    <table>
-      <thead>
-        <tr><th>Componente</th><th>Precio típico del mercado</th><th>Precio encontrado</th><th>% del típico</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>microSD 512 GB</td><td class="mono ref">$380.000</td><td class="mono">$130.000</td><td class="score">34%</td></tr>
-        <tr><td>HDD 1 TB · Zipaquirá</td><td class="mono ref">$90.000</td><td class="mono">$60.000</td><td class="score">67%</td></tr>
-        <tr><td>SSD NVMe 256 GB</td><td class="mono ref">$130.000</td><td class="mono">$95.000</td><td class="score">73%</td></tr>
-        <tr><td>SSD 1 TB · usado, 91% de vida</td><td class="mono ref">$420.000</td><td class="mono">$150.000</td><td class="score">36%</td></tr>
-        <tr><td>RAM DDR4 16 GB</td><td class="mono ref">$280.000</td><td class="mono">$180.000</td><td class="score">64%</td></tr>
-        <tr><td>Kit RAM DDR4 32 GB (2×16)</td><td class="mono ref">$820.000</td><td class="mono">$570.000</td><td class="score">70%</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <h2>Salida de la herramienta</h2>
+  <p class="ref">Ejemplo ilustrativo con <strong>datos ficticios</strong> que muestran el formato de salida. No son precios de Mercado Libre ni de ningún vendedor real.</p>
+  <pre>$ node gangas.mjs --perfil discos
+
+MONITOR DE PRECIOS · discos y memorias
+grupos comparables: 6   publicaciones evaluadas: 120   tiempo: 41 s
+
+REFERENCIA (percentil 35 del grupo)
+  SSD 256 · nvme          n=14   referencia  $120.000
+  SSD 512 · nvme          n=22   referencia  $160.000
+  SSD 1 TB · nvme         n=11   referencia  $350.000
+  RAM DDR4 16 GB          n=19   referencia  $270.000
+
+PUBLICACIONES POR DEBAJO DEL UMBRAL
+  <span class="g">0,62</span>  SSD 512 GB NVMe · usado · Bogotá
+  <span class="g">0,71</span>  SSD 1 TB NVMe · usado · Medellín
+  <span class="g">0,78</span>  RAM DDR4 16 GB (2×8) · nueva · Bogotá</pre>
   <p class="ref" style="margin-top:10px">
-    Cada fila se verifica abriendo el aviso antes de avisar: el sistema guarda descripción, estado
-    declarado (usado/nuevo) y capacidad para no recomendar un disco sin salud o un lote de varias unidades.
+    Los valores de la izquierda son la relación entre el precio publicado y la referencia del grupo:
+    cuanto más bajo, más lejos está del precio habitual.
   </p>
 </section>
 
 <section>
-  <h2>Salida de consola</h2>
-  <pre>$ node gangas.mjs --perfil discos --ciudad bogota --dias 7
-
-=== GANGAS · discos · bogota · últimos 7 días ===
-26 consultas · 346 avisos únicos · 113 clasificados · 44s
-
-MERCADO (precio típico = percentil 35 del grupo)
-  HDD 1024                 n=15  típico   $80.000  mediana  $100.000
-  SSD 256 · nvme           n= 6  típico  $130.000  mediana  $130.000
-  SSD 512 · nvme           n=20  típico  $160.000  mediana  $177.500
-  SSD 1024 · nvme          n= 4  típico  $380.000  mediana  $510.000
-
-OPORTUNIDADES (≤ 85% del típico)
-  <span class="g">34%</span>  $130.000   microSD 512 GB        Bogotá
-  <span class="g">67%</span>   $60.000   HDD 1 TB Seagate      Zipaquirá
-  <span class="g">73%</span>   $95.000   NVMe 256 GB           Bogotá
-  <span class="g">78%</span>   $70.000   WD Blue 1 TB          Bogotá</pre>
-</section>
-
-<section>
-  <h2>Fuentes de datos y uso de la API</h2>
+  <h2>Uso de la API de Mercado Libre</h2>
   <div class="grid g2">
     <div class="card">
-      <h3>Mercado Libre Colombia</h3>
+      <h3>Qué se consulta</h3>
       <p>
-        Se consulta el catálogo público de productos a través de la API oficial (OAuth):
-        <span class="k">GET /products/search</span> para localizar productos por dominio y
-        <span class="k">GET /products/{id}/items</span> para obtener las ofertas, precios, condición,
-        vendedor y envío. Solo lectura, sin publicar ni modificar nada, y con pausas entre llamadas.
+        Solo lectura del catálogo público: <span class="k">GET /products/search</span> para localizar
+        productos por dominio y <span class="k">GET /products/{id}/items</span> para leer las ofertas,
+        su precio, condición y envío. No se publica, no se modifica y no se opera en nombre de nadie.
       </p>
     </div>
     <div class="card">
-      <h3>Facebook Marketplace</h3>
+      <h3>Cómo se usa</h3>
       <p>
-        Se lee la vista pública de Marketplace con el mismo criterio: búsquedas por componente,
-        filtros de precio y antigüedad, y lectura del aviso para verificar estado y descripción.
-        Peticiones moderadas y sin cuentas automatizadas.
+        Autenticación OAuth con las credenciales de la aplicación, pausas entre llamadas para no
+        exceder un volumen razonable, y descarte de los datos cuando dejan de estar disponibles
+        públicamente. La aplicación tiene un único usuario: su propio desarrollador.
       </p>
     </div>
+  </div>
+  <div class="ok" style="margin-top:16px">
+    <p>
+      <strong>Sin scraping.</strong> La herramienta no accede al sitio con robots, spiders ni
+      herramientas de extracción: toda la información proviene de la API oficial del Programa de
+      Desarrolladores. No se comercializa, sublicencia ni redistribuye contenido, y no se divulga
+      información derivada a terceros.
+    </p>
   </div>
 </section>
 
@@ -193,22 +184,23 @@ OPORTUNIDADES (≤ 85% del típico)
   <h2>Alcance y límites</h2>
   <div class="note">
     <p>
-      Es una herramienta <strong>personal de apoyo a la decisión de compra</strong>: no publica, no
-      vende, no revende y no automatiza operaciones en nombre de nadie. No almacena datos personales de
-      vendedores; solo título, precio, ciudad y enlace público del aviso. Los precios son los
-      <strong>pedidos por el vendedor</strong> y pueden cambiar o desaparecer: la compra siempre se
-      verifica en el aviso original.
+      Es una herramienta <strong>personal de apoyo a la decisión de compra</strong>: no publica, no vende,
+      no revende y no automatiza operaciones. No almacena datos personales de vendedores ni de usuarios.
+      Los precios son los publicados por el vendedor en cada momento y pueden cambiar: la compra siempre
+      se verifica en la publicación original.
     </p>
   </div>
   <ul style="margin-top:14px">
-    <li>Los avisos con precio simbólico ($1, $123) se descartan automáticamente.</li>
-    <li>Un aviso barato no garantiza buen estado: se revisa salud del disco y se prueba antes de pagar.</li>
-    <li>El precio de referencia es del mercado usado local, no el precio de lista de una tienda.</li>
+    <li>Las publicaciones con precio simbólico se descartan automáticamente.</li>
+    <li>Un precio bajo no garantiza buen estado: se revisa la condición declarada y se prueba el equipo.</li>
+    <li>La referencia es del mercado disponible en ese momento, no un precio histórico acumulado.</li>
+    <li>Esta página es una presentación del proyecto; no es un servicio ofrecido a terceros.</li>
   </ul>
 </section>
 
 <footer>
-  <strong>Gangas Hardware</strong> · herramienta personal · Bogotá, Colombia · 2026<br>
+  <strong>Gangas Hardware</strong> · proyecto personal · Colombia · 2026<br>
+  Aplicación independiente: no está afiliada, patrocinada ni avalada por Mercado Libre.<br>
   Contacto: <a href="https://github.com/nelsonCastellanos">github.com/nelsonCastellanos</a>
 </footer>
 
